@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Export-compliance: heytim only uses Apple's built-in HTTPS (ATS) for
+	     talking to the user's own `tim start` server. No custom crypto, no
+	     proprietary cipher implementations. This answers "None of the
+	     algorithms mentioned above" automatically on every TestFlight/App
+	     Store upload so we don't have to fill in the form each time. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Used to scan the QR code printed by `tim start --tailscale` to auto-configure the server address.</string>
 	<key>NSMicrophoneUsageDescription</key>

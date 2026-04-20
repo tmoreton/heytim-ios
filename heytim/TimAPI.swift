@@ -38,6 +38,22 @@ struct TimAPI {
         return req
     }
 
+    /// Fire a request and ignore the body; throws on non-2xx.
+    private func sendNoContent(_ req: URLRequest) async throws {
+        let (data, response): (Data, URLResponse)
+        do {
+            (data, response) = try await URLSession.shared.data(for: req)
+        } catch {
+            throw TimAPIError.offline(error.localizedDescription)
+        }
+        guard let http = response as? HTTPURLResponse else {
+            throw TimAPIError.offline("no response")
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            throw TimAPIError.http(http.statusCode, String(data: data, encoding: .utf8) ?? "")
+        }
+    }
+
     private func send<T: Decodable>(_ req: URLRequest, as: T.Type) async throws -> T {
         let (data, response): (Data, URLResponse)
         do {
@@ -75,6 +91,10 @@ struct TimAPI {
 
     func session(id: String) async throws -> SessionDetail {
         try await send(request("sessions/\(id)"), as: SessionDetail.self)
+    }
+
+    func deleteSession(id: String) async throws {
+        try await sendNoContent(request("sessions/\(id)", method: "DELETE"))
     }
 
     func agents() async throws -> [Agent] {

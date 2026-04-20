@@ -153,6 +153,17 @@ final class ChatViewModel: ObservableObject {
         Array(sessions.prefix(5))
     }
 
+    func deleteSession(_ summary: SessionSummary) async {
+        errorMessage = nil
+        do {
+            try await api.deleteSession(id: summary.id)
+            if currentSessionId == summary.id { newChat() }
+            await refreshSessions()
+        } catch {
+            errorMessage = "Couldn't delete session: \(error.localizedDescription)"
+        }
+    }
+
     func openSession(_ summary: SessionSummary) async {
         errorMessage = nil
         currentSessionId = summary.id
