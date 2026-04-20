@@ -17,9 +17,13 @@ enum TimAPIError: LocalizedError {
 }
 
 struct TimAPI {
-    var baseURL: URL
+    /// Resolves the current server URL at call time so settings changes take
+    /// effect without re-creating the API client.
+    var baseURLProvider: () -> URL
 
-    static let `default` = TimAPI(baseURL: URL(string: "http://localhost:8080")!)
+    static let `default` = TimAPI(baseURLProvider: { ServerSettings.shared.baseURL })
+
+    var baseURL: URL { baseURLProvider() }
 
     private func request(_ path: String, method: String = "GET", body: Data? = nil) -> URLRequest {
         let base = baseURL.absoluteString.hasSuffix("/") ? baseURL.absoluteString : baseURL.absoluteString + "/"
@@ -59,11 +63,6 @@ struct TimAPI {
         struct Health: Codable { let status: String }
         let h: Health = try await send(request("health"), as: Health.self)
         return h.status == "ok"
-    }
-
-    func sessions() async throws -> [SessionSummary] {
-        let resp: SessionListResponse = try await send(request("sessions"), as: SessionListResponse.self)
-        return resp.sessions
     }
 
     func sessionsGrouped() async throws -> [String: [SessionSummary]] {

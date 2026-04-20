@@ -16,7 +16,11 @@ struct ChatView: View {
             }
             InputBar()
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(
+            Theme.background
+                .ignoresSafeArea()
+                .dismissKeyboardOnTap()
+        )
     }
 
     private var topBar: some View {
@@ -150,9 +154,14 @@ struct ChatView: View {
                             .id(idx)
                     }
                     if vm.isSending {
-                        HStack(spacing: 8) {
-                            Starburst(size: 20)
-                            ProgressView().tint(Theme.tealDark)
+                        HStack {
+                            TimLogo(
+                                height: 20,
+                                fill: Theme.tealDark,
+                                stroke: Theme.tealDark,
+                                animated: true
+                            )
+                            Spacer()
                         }
                         .padding(.horizontal, 20)
                         .id("typing")
@@ -161,16 +170,10 @@ struct ChatView: View {
                         Text(err).font(.footnote).foregroundColor(.red)
                             .padding(.horizontal, 20)
                     }
-                    Text("Tim is AI and can make mistakes. Please double-check responses.")
-                        .font(.footnote)
-                        .foregroundColor(Theme.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 8)
-                        .padding(.horizontal, 32)
                 }
                 .padding(.vertical, 12)
             }
+            .scrollDismissesKeyboard(.interactively)
             .onChange(of: vm.visibleMessages.count) { _, newValue in
                 withAnimation {
                     proxy.scrollTo(max(0, newValue - 1), anchor: .bottom)
@@ -262,33 +265,29 @@ struct InputBar: View {
             if !vm.pendingAttachments.isEmpty {
                 attachmentStrip
             }
+            if let err = speech.authorizationError {
+                Text(err)
+                    .font(.caption2)
+                    .foregroundColor(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+            }
 
-            HStack(alignment: .bottom, spacing: 8) {
+            HStack(alignment: .bottom, spacing: 6) {
+                plusButton
                 TextField(placeholderText, text: $vm.draft, axis: .vertical)
                     .textFieldStyle(.plain)
                     .font(.system(size: 17))
                     .lineLimit(1...6)
                     .focused($focused)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 9)
                     .onSubmit { Task { await vm.send() } }
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 6)
-
-            HStack(spacing: 16) {
-                plusButton
-                Spacer()
-                if let err = speech.authorizationError {
-                    Text(err)
-                        .font(.caption2)
-                        .foregroundColor(.red)
-                        .lineLimit(1)
-                }
                 micButton
                 if canSend { sendButton }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
         }
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)

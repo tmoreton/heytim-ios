@@ -7,13 +7,13 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		AFAD7DBA2F96A68F00EB3ED6 /* timos-claude.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "timos-claude.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AFAD7DBA2F96A68F00EB3ED6 /* heytim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = heytim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AFAD7DBC2F96A68F00EB3ED6 /* timos-claude */ = {
+		AFAD7DBC2F96A68F00EB3ED6 /* heytim */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "timos-claude";
+			path = heytim;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,7 +32,7 @@
 		AFAD7DB12F96A68F00EB3ED6 = {
 			isa = PBXGroup;
 			children = (
-				AFAD7DBC2F96A68F00EB3ED6 /* timos-claude */,
+				AFAD7DBC2F96A68F00EB3ED6 /* heytim */,
 				AFAD7DBB2F96A68F00EB3ED6 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -40,7 +40,7 @@
 		AFAD7DBB2F96A68F00EB3ED6 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AFAD7DBA2F96A68F00EB3ED6 /* timos-claude.app */,
+				AFAD7DBA2F96A68F00EB3ED6 /* heytim.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +48,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AFAD7DB92F96A68F00EB3ED6 /* timos-claude */ = {
+		AFAD7DB92F96A68F00EB3ED6 /* heytim */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AFAD7DC52F96A69100EB3ED6 /* Build configuration list for PBXNativeTarget "timos-claude" */;
+			buildConfigurationList = AFAD7DC52F96A69100EB3ED6 /* Build configuration list for PBXNativeTarget "heytim" */;
 			buildPhases = (
 				AFAD7DB62F96A68F00EB3ED6 /* Sources */,
 				AFAD7DB72F96A68F00EB3ED6 /* Frameworks */,
@@ -61,13 +61,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				AFAD7DBC2F96A68F00EB3ED6 /* timos-claude */,
+				AFAD7DBC2F96A68F00EB3ED6 /* heytim */,
 			);
-			name = "timos-claude";
+			name = heytim;
 			packageProductDependencies = (
 			);
-			productName = "timos-claude";
-			productReference = AFAD7DBA2F96A68F00EB3ED6 /* timos-claude.app */;
+			productName = heytim;
+			productReference = AFAD7DBA2F96A68F00EB3ED6 /* heytim.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -85,7 +85,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AFAD7DB52F96A68F00EB3ED6 /* Build configuration list for PBXProject "timos-claude" */;
+			buildConfigurationList = AFAD7DB52F96A68F00EB3ED6 /* Build configuration list for PBXProject "heytim" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -99,7 +99,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AFAD7DB92F96A68F00EB3ED6 /* timos-claude */,
+				AFAD7DB92F96A68F00EB3ED6 /* heytim */,
 			);
 		};
 /* End PBXProject section */
@@ -178,7 +178,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -236,7 +236,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -267,7 +267,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.tmoreton.timos-claude";
+				PRODUCT_BUNDLE_IDENTIFIER = com.TimMoreton.heytim;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -300,7 +300,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.tmoreton.timos-claude";
+				PRODUCT_BUNDLE_IDENTIFIER = com.TimMoreton.heytim;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -315,7 +315,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AFAD7DB52F96A68F00EB3ED6 /* Build configuration list for PBXProject "timos-claude" */ = {
+		AFAD7DB52F96A68F00EB3ED6 /* Build configuration list for PBXProject "heytim" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AFAD7DC32F96A69100EB3ED6 /* Debug */,
@@ -324,7 +324,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AFAD7DC52F96A69100EB3ED6 /* Build configuration list for PBXNativeTarget "timos-claude" */ = {
+		AFAD7DC52F96A69100EB3ED6 /* Build configuration list for PBXNativeTarget "heytim" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AFAD7DC62F96A69100EB3ED6 /* Debug */,

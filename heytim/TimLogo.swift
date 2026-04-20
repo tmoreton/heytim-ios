@@ -6,6 +6,7 @@ struct TimLogo: View {
     var height: CGFloat = 70
     var fill: Color = Color(red: 94/255, green: 234/255, blue: 212/255)    // #5eead4
     var stroke: Color = Color(red: 45/255, green: 212/255, blue: 191/255)   // #2dd4bf
+    var animated: Bool = false
 
     private static let viewBoxSize = CGSize(width: 300, height: 70)
 
@@ -37,6 +38,20 @@ struct TimLogo: View {
     ]
 
     var body: some View {
+        Group {
+            if animated {
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+                    canvas(time: context.date.timeIntervalSinceReferenceDate)
+                }
+            } else {
+                canvas(time: 0)
+            }
+        }
+        .aspectRatio(Self.viewBoxSize.width / Self.viewBoxSize.height, contentMode: .fit)
+        .frame(height: height)
+    }
+
+    private func canvas(time: TimeInterval) -> some View {
         Canvas { ctx, size in
             let scale = min(size.width / Self.viewBoxSize.width,
                             size.height / Self.viewBoxSize.height)
@@ -55,23 +70,78 @@ struct TimLogo: View {
                 )
             }
 
+            // Subtle pulsing on the filled letters when animated.
+            let pulse = animated ? (0.65 + 0.35 * (sin(time * 2.8) + 1) / 2) : 1.0
+            ctx.opacity = pulse
             var fillPath = Path()
             for r in Self.rects { fillPath.addRect(sr(r)) }
             ctx.fill(fillPath, with: .color(fill))
 
+            // Circuit traces. When animated, each polyline draws progressively,
+            // offsetting by its index so they "chase" around the logo.
             ctx.opacity = 0.65
-            for poly in Self.polylines {
-                var p = Path()
+            for (idx, poly) in Self.polylines.enumerated() {
                 let pts = poly.map(s)
-                if let first = pts.first {
-                    p.move(to: first)
-                    for pt in pts.dropFirst() { p.addLine(to: pt) }
+                guard let first = pts.first else { continue }
+
+                let progress: Double
+                if animated {
+                    let cycle = 2.4
+                    let stagger = Double(idx) / Double(Self.polylines.count) * 0.9
+                    let t = (time / cycle).truncatingRemainder(dividingBy: 1.0)
+                    let local = max(0.0, min(1.0, (t - stagger) / (1.0 - stagger)))
+                    progress = local < 0 ? 0 : local
+                } else {
+                    progress = 1.0
                 }
-                ctx.stroke(p, with: .color(stroke), style: StrokeStyle(lineWidth: 2 * scale, lineCap: .square, lineJoin: .miter))
+
+                let partial = partialPath(pts, progress: progress, start: first)
+                ctx.stroke(
+                    partial,
+                    with: .color(stroke),
+                    style: StrokeStyle(lineWidth: 2 * scale, lineCap: .square, lineJoin: .miter)
+                )
             }
         }
-        .aspectRatio(Self.viewBoxSize.width / Self.viewBoxSize.height, contentMode: .fit)
-        .frame(height: height)
+    }
+
+    /// Builds a path that traces `points` up to the given `progress` (0…1) of
+    /// total polyline length, starting at `start`.
+    private func partialPath(_ points: [CGPoint], progress: Double, start: CGPoint) -> Path {
+        var path = Path()
+        path.move(to: start)
+        guard points.count > 1, progress > 0 else { return path }
+
+        var totalLen: CGFloat = 0
+        for i in 1..<points.count {
+            totalLen += distance(points[i - 1], points[i])
+        }
+        let targetLen = totalLen * CGFloat(progress)
+
+        var used: CGFloat = 0
+        for i in 1..<points.count {
+            let seg = distance(points[i - 1], points[i])
+            if used + seg <= targetLen {
+                path.addLine(to: points[i])
+                used += seg
+            } else {
+                let remaining = targetLen - used
+                let ratio = seg > 0 ? remaining / seg : 0
+                let p = CGPoint(
+                    x: points[i - 1].x + (points[i].x - points[i - 1].x) * ratio,
+                    y: points[i - 1].y + (points[i].y - points[i - 1].y) * ratio
+                )
+                path.addLine(to: p)
+                return path
+            }
+        }
+        return path
+    }
+
+    private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
+        let dx = a.x - b.x
+        let dy = a.y - b.y
+        return sqrt(dx * dx + dy * dy)
     }
 }
 

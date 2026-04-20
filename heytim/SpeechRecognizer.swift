@@ -8,7 +8,6 @@ import AVFoundation
 @MainActor
 final class SpeechRecognizer: ObservableObject {
     @Published var isRecording = false
-    @Published var partialTranscript: String = ""
     @Published var authorizationError: String? = nil
 
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
@@ -30,7 +29,6 @@ final class SpeechRecognizer: ObservableObject {
     func start() async {
         guard !isRecording else { return }
         authorizationError = nil
-        partialTranscript = ""
 
         let speechStatus = await requestSpeechAuth()
         guard speechStatus == .authorized else {
@@ -85,7 +83,6 @@ final class SpeechRecognizer: ObservableObject {
                 guard let self else { return }
                 if let result {
                     let text = result.bestTranscription.formattedString
-                    self.partialTranscript = text
                     self.onTranscript?(text)
                     if result.isFinal { self.stop() }
                 }

@@ -5,6 +5,7 @@ struct SidebarView: View {
     let onSelect: () -> Void
 
     @State private var expandedSections: Set<String> = []
+    @State private var showSettings = false
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -21,6 +22,7 @@ struct SidebarView: View {
                     Color.clear.frame(height: 80)
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 await vm.refreshHealth()
                 await vm.refreshSessions()
@@ -29,6 +31,10 @@ struct SidebarView: View {
             newChatFAB
                 .padding(.trailing, 16)
                 .padding(.bottom, 20)
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
+                .environmentObject(vm)
         }
     }
 
@@ -42,6 +48,16 @@ struct SidebarView: View {
                 stroke: Theme.tealDark
             )
             Spacer()
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 18))
+                    .foregroundColor(Theme.textSecondary)
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 20)
         .padding(.top, 16)

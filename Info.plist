@@ -2,24 +2,23 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Used to scan the QR code printed by `tim start --tailscale` to auto-configure the server address.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Used to transcribe your voice into chat messages on-device.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Used for on-device speech-to-text in the chat input.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
+		<!-- Allows HTTP to the user's self-hosted `tim` server over localhost,
+		     LAN, and Tailscale (100.64.0.0/10 IPs + *.ts.net MagicDNS names). -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>localhost</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-				<key>NSIncludesSubdomains</key>
-				<true/>
-			</dict>
-		</dict>
 	</dict>
+	<!-- Required on iOS 14+ when the app touches LAN/Bonjour or Tailscale peers. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connects to your tim server on your local network or Tailscale tailnet.</string>
 </dict>
 </plist>

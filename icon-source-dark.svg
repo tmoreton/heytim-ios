@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="heytim dark app icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="rgb(6,78,59)"/>     <!-- teal-900 -->
+      <stop offset="55%"  stop-color="rgb(6,95,70)"/>     <!-- teal-800 -->
+      <stop offset="100%" stop-color="rgb(15,118,110)"/>  <!-- teal-700 -->
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
+
+  <g fill="#ffffff" transform="translate(62 428) scale(3)">
+    <rect x="0"   y="0"  width="96" height="14"/>
+    <rect x="36"  y="14" width="24" height="42"/>
+    <rect x="120" y="0"  width="24" height="56"/>
+    <rect x="168" y="0"  width="36" height="14"/>
+    <rect x="252" y="0"  width="36" height="14"/>
+    <rect x="168" y="14" width="48" height="14"/>
+    <rect x="240" y="14" width="48" height="14"/>
+    <rect x="168" y="28" width="24" height="14"/>
+    <rect x="216" y="28" width="24" height="14"/>
+    <rect x="264" y="28" width="24" height="14"/>
+    <rect x="168" y="42" width="24" height="14"/>
+    <rect x="264" y="42" width="24" height="14"/>
+  </g>
+</svg>

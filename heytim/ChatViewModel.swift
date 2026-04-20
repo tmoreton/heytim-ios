@@ -22,8 +22,13 @@ final class ChatViewModel: ObservableObject {
 
     let api: TimAPI
 
-    init(api: TimAPI = .default) {
-        self.api = api
+    /// Defaults to `TimAPI.default` but accepts an override for tests. We
+    /// resolve the default inside the init body (instead of using a default
+    /// parameter value) so the MainActor-isolated `TimAPI.default` isn't
+    /// referenced from the caller's synthesized context under strict Swift
+    /// concurrency.
+    init(api: TimAPI? = nil) {
+        self.api = api ?? .default
     }
 
     var visibleMessages: [ChatMessage] {
