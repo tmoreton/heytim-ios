@@ -197,18 +197,21 @@ struct SidebarView: View {
     private func sessionRows(_ sessions: [SessionSummary]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(sessions) { session in
-                SwipeableRow(
-                    onDelete: { Task { await vm.deleteSession(session) } }
+                SessionRow(
+                    title: rowTitle(for: session),
+                    subtitle: session.subtitle,
+                    isSelected: session.id == vm.currentSessionId
                 ) {
-                    SessionRow(
-                        title: rowTitle(for: session),
-                        subtitle: session.subtitle,
-                        isSelected: session.id == vm.currentSessionId
-                    ) {
-                        Task {
-                            await vm.openSession(session)
-                            onSelect()
-                        }
+                    Task {
+                        await vm.openSession(session)
+                        onSelect()
+                    }
+                }
+                .contextMenu {
+                    Button(role: .destructive) {
+                        Task { await vm.deleteSession(session) }
+                    } label: {
+                        Label("Delete", systemImage: "trash")
                     }
                 }
             }
