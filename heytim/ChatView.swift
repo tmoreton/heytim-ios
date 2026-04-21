@@ -9,17 +9,20 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar
-            if vm.isEmptyChat {
-                emptyState
-            } else {
-                transcript
+            Group {
+                if vm.isEmptyChat {
+                    emptyState
+                } else {
+                    transcript
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .dismissKeyboardOnTap()
             InputBar()
         }
         .background(
-            Theme.background
-                .ignoresSafeArea()
-                .dismissKeyboardOnTap()
+            Theme.background.ignoresSafeArea()
         )
     }
 
@@ -184,6 +187,14 @@ struct ChatView: View {
                     withAnimation { proxy.scrollTo("typing", anchor: .bottom) }
                 }
             }
+            // Fires on first appear and whenever the session changes. The tiny
+            // sleep gives LazyVStack a chance to lay rows out before we scroll.
+            .task(id: vm.currentSessionId) {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+                let last = vm.visibleMessages.count - 1
+                guard last >= 0 else { return }
+                proxy.scrollTo(last, anchor: .bottom)
+            }
         }
     }
 }
@@ -258,6 +269,7 @@ struct InputBar: View {
     @FocusState private var focused: Bool
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var showFileImporter = false
+    @State private var showPhotosPicker = false
     @State private var draftBeforeDictation: String = ""
 
     var body: some View {
@@ -298,6 +310,12 @@ struct InputBar: View {
         .onChange(of: photoItems) { _, items in
             Task { await loadPhotos(items) }
         }
+        .photosPicker(
+            isPresented: $showPhotosPicker,
+            selection: $photoItems,
+            maxSelectionCount: 5,
+            matching: .images
+        )
         .fileImporter(
             isPresented: $showFileImporter,
             allowedContentTypes: [.pdf, .image, .text, .plainText],
@@ -311,7 +329,9 @@ struct InputBar: View {
 
     private var plusButton: some View {
         Menu {
-            PhotosPicker(selection: $photoItems, maxSelectionCount: 5, matching: .images) {
+            Button {
+                showPhotosPicker = true
+            } label: {
                 Label("Photos", systemImage: "photo")
             }
             Button {
