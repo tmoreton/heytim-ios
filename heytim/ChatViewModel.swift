@@ -21,6 +21,7 @@ final class ChatViewModel: ObservableObject {
     @Published var serverOnline: Bool = false
 
     let api: TimAPI
+    private let webSocketChat = WebSocketChat()
 
     /// Defaults to `TimAPI.default` but accepts an override for tests. We
     /// resolve the default inside the init body (instead of using a default
@@ -193,6 +194,90 @@ final class ChatViewModel: ObservableObject {
         let userMsg = ChatMessage(role: "user", content: previewText, toolCalls: nil)
         messages.append(userMsg)
 
+        // Plain-text turns go over WebSocket so tokens render as they arrive.
+        // Attachments still use the HTTP path (the /ws endpoint is text-only).
+        if atts.isEmpty {
+            await sendStreaming(text: text)
+        } else {
+            await sendBatch(text: text, attachments: atts)
+        }
+
+        isSending = false
+    }
+
+    /// Stream a turn over WebSocket, updating the assistant message in place as
+    /// tokens arrive. Falls back to HTTP if the WebSocket never hands us anything.
+    @MainActor
+    private func sendStreaming(text: String) async {
+        messages.append(ChatMessage(role: "assistant", content: "", toolCalls: nil))
+        let assistantIndex = messages.count - 1
+        var streamed = ""
+        var receivedSessionId: String?
+        var didReceiveAnything = false
+
+        await withCheckedContinuation { continuation in
+            var resumed = false
+            let complete = {
+                guard !resumed else { return }
+                resumed = true
+                continuation.resume()
+            }
+
+            webSocketChat.connect(
+                baseURL: api.baseURL,
+                agent: selectedAgent,
+                message: text,
+                sessionId: currentSessionId,
+                folder: currentFolder
+            ) { [weak self] msg in
+                Task { @MainActor in
+                    guard let self else { return }
+                    switch msg.type {
+                    case .connected:
+                        if let sid = msg.sessionId {
+                            receivedSessionId = sid
+                            didReceiveAnything = true
+                        }
+                    case .token:
+                        if let chunk = msg.content, assistantIndex < self.messages.count {
+                            didReceiveAnything = true
+                            streamed += chunk
+                            self.messages[assistantIndex] = ChatMessage(
+                                role: "assistant",
+                                content: streamed,
+                                toolCalls: nil
+                            )
+                        }
+                    case .error:
+                        if let err = msg.error { self.errorMessage = err }
+                    case .done:
+                        break
+                    }
+                }
+            } onComplete: {
+                complete()
+            }
+        }
+
+        if !didReceiveAnything {
+            // WebSocket never delivered anything — drop the empty placeholder
+            // and retry over HTTP so the user still gets a reply.
+            if assistantIndex < messages.count {
+                messages.remove(at: assistantIndex)
+            }
+            if let err = webSocketChat.lastError {
+                print("WebSocket failed, falling back to HTTP: \(err)")
+            }
+            await sendBatch(text: text, attachments: [])
+            return
+        }
+
+        if let sid = receivedSessionId { currentSessionId = sid }
+        await refreshSessions()
+    }
+
+    @MainActor
+    private func sendBatch(text: String, attachments: [PendingAttachment]) async {
         do {
             let resp = try await api.chat(
                 agent: selectedAgent,
@@ -200,7 +285,7 @@ final class ChatViewModel: ObservableObject {
                 sessionId: currentSessionId,
                 folder: currentFolder,
                 model: selectedModel,
-                attachments: atts
+                attachments: attachments
             )
             currentSessionId = resp.sessionId
             messages = resp.messages
@@ -208,7 +293,5 @@ final class ChatViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
-
-        isSending = false
     }
 }
