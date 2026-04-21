@@ -23,12 +23,9 @@ final class WebSocketChat: ObservableObject {
 
     nonisolated init() {}
 
-    deinit {
-        Task { @MainActor [weak self] in
-            self?.disconnect()
-            self?.removeLifecycleObservers()
-        }
-    }
+    // No deinit cleanup needed: NotificationCenter.addObserver(_:selector:name:object:)
+    // stores observers as zeroing weak references on iOS 9+, and the webSocket
+    // task is released (and cancelled by URLSession) when this instance deallocates.
 
     /// Connect to the WebSocket endpoint and stream a single turn.
     func connect(
@@ -88,12 +85,11 @@ final class WebSocketChat: ObservableObject {
             let data = try JSONSerialization.data(withJSONObject: payload)
             guard let string = String(data: data, encoding: .utf8) else { return }
             webSocketTask?.send(.string(string)) { [weak self] error in
-                Task { @MainActor in
-                    if let error {
-                        self?.lastError = "Failed to send message: \(error.localizedDescription)"
-                        self?.completionHandler?()
-                        self?.disconnect()
-                    }
+                guard let error else { return }
+                Task { @MainActor [weak self] in
+                    self?.lastError = "Failed to send message: \(error.localizedDescription)"
+                    self?.completionHandler?()
+                    self?.disconnect()
                 }
             }
         } catch {
@@ -135,7 +131,7 @@ final class WebSocketChat: ObservableObject {
 
     private func listenForMessages() {
         webSocketTask?.receive { [weak self] result in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 self?.handleReceiveResult(result)
             }
         }
